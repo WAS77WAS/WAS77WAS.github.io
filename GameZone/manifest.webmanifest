@@ -1,0 +1,6 @@
+{
+ "id":"./","name":"WAS","short_name":"WAS","description":"Center of Projects · Developed by WAS77WAS",
+ "start_url":"./","scope":"./","display":"standalone",
+ "theme_color":"#0a0a0b","background_color":"#0a0a0b",
+ "icons":[{"src":"images/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"images/icon-512.png","sizes":"512x512","type":"image/png"}]
+}

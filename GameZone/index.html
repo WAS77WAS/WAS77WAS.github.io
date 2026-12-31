@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>WAS — Center of Projects</title>
+<style>body{background:#101014;color:#fff;font:18px/1.8 system-ui;padding:12vh 8vw}a{color:#ff7684}main{max-width:560px;margin:auto}</style></head>
+<body><main><h1>WAS</h1>
+<p id="status">جارٍ التحقق من تحديث التطبيق…</p>
+<a href="/WAS-CENTRAL-OF-PROJECTS/" id="fallback">فتح المركز الحالي · Open WAS</a></main>
+<script>
+const ar=navigator.language.startsWith("ar"),message=document.getElementById("status");
+if(!ar){document.documentElement.lang="en";document.documentElement.dir="ltr";message.textContent="Checking for a WAS update…"}
+function help(){message.textContent=ar?"تعذّر فتح التطبيق الآن. اتصل بالإنترنت وأعد فتحه دون حذف البيانات.":"Reconnect and reopen WAS. Keep the app and its data."}
+(async()=>{
+ if(!("serviceWorker" in navigator))return help();
+ const sw=navigator.serviceWorker;
+ const timeout=setTimeout(help,45000);
+ const registration=await sw.register("./sw.js",{scope:"./",updateViaCache:"none"});
+ await sw.ready;
+ if(registration.scope!==new URL("./",location.href).href)return help();
+ clearTimeout(timeout);
+ if(!sw.controller)await new Promise(resolve=>sw.addEventListener("controllerchange",resolve,{once:true}));
+ const now=Date.now(),last=Number(sessionStorage.getItem("was.bridge.last"));
+ if(now-last<5000)return help();
+ sessionStorage.setItem("was.bridge.last",String(now));
+ location.reload();
+})().catch(help);
+</script></body></html>
