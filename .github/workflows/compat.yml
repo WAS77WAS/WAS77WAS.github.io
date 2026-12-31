@@ -1,0 +1,49 @@
+name: Publish approved WAS compatibility files
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, fix/compat-sync]
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+concurrency: compatibility
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.stage.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: WAS77WAS/WAS-CENTRAL-OF-PROJECTS
+          ref: main
+          persist-credentials: false
+      - name: Only deploy the verified live source
+        id: stage
+        run: |
+          set -eu
+          origin=https://was77was.github.io
+          curl -fsS "$origin/WAS-CENTRAL-OF-PROJECTS/sw.js?v=$GITHUB_RUN_ID" | cmp - sw.js
+          mkdir -p _site/GameZone/images
+          changed=false
+          for file in index.html sw.js manifest.webmanifest images/icon-192.png images/icon-512.png; do
+            src=legacy/GameZone/$file
+            test -f "$src" && test ! -L "$src" || exit 1
+            cp "$src" "_site/GameZone/$file"
+            curl -fsS "$origin/GameZone/$file?v=$GITHUB_RUN_ID" | cmp - "$src" || changed=true
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'schedule' || steps.stage.outputs.changed == 'true'
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || needs.package.outputs.changed == 'true')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
+
